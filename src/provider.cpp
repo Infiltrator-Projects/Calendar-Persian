@@ -6,6 +6,9 @@
 #include <infiltratr/arithmetic.h>
 #include <infiltratr/core.h>
 #include <infiltratr/temporal_calendar.h>
+#ifndef _WIN32
+#include <langinfo.h>
+#endif
 
 #include <glib.h>
 #include <stdint.h>
@@ -13,8 +16,6 @@
 
 #include "calendar-arithmetic-internal.h"
 #include "calendar-types.h"
-#include "icu-calendar.h"
-#include "resource-format.h"
 #include "integer-math.h"
 
 #if defined(_WIN32)
@@ -66,64 +67,62 @@ provider_format(const InfiltratrTemporalCalendarProvider *provider,
                 size_t capacity,
                 size_t *length)
 {
-    InfiltratrTemporalCalendarFields checked;
-    if (!provider_fields(provider, jdn, &checked))
-        return false;
-    if (buffer == NULL || capacity == 0U || length == NULL ||
-        part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
-        part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL)
-        return false;
-
-    CalendarCalendarFields host;
-    if (!calendar_icu_fields_from_jdn("persian", jdn, &host))
-        return false;
-    if (host.year == checked.year && host.month == checked.month &&
-        host.day == checked.day)
-        return resource_format_icu(
-            CALENDAR_CALENDAR_MODE_PERSIAN, "persian", jdn,
-            part, buffer, capacity, length);
-
-    /* Native chronology includes ICU's later Persian leap corrections.
-     * Older ICU (including 74) can disagree by a day. Ask it for localized
-     * names/numerals at stable representative dates, rather than displaying
-     * its conflicting date for this JDN. Keep the weekday at the real JDN. */
-    const int64_t day_sample = calendar_arithmetic_persian_fields_to_jdn(
-        1400, 1, checked.day);
-    const int64_t month_sample = calendar_arithmetic_persian_fields_to_jdn(
-        1400, checked.month, 1);
-    const int64_t year_sample = calendar_arithmetic_persian_fields_to_jdn(
-        checked.year, 2, 10);
-    gchar *day = calendar_icu_format_pattern("persian", day_sample, "d");
-    gchar *month = calendar_icu_format_pattern("persian", month_sample,
-        part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH ? "LLLL" : "MMMM");
-    gchar *year = calendar_icu_format_pattern("persian", year_sample, "y");
-    gchar *weekday = calendar_icu_format_pattern("persian", jdn, "EEEE");
-    gchar *text = NULL;
-    bool success = false;
-
-    if (day != NULL && *day != '\0' && month != NULL && *month != '\0' &&
-        year != NULL && *year != '\0' && weekday != NULL && *weekday != '\0') {
-        switch (part) {
-        case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY:
-            text = g_strdup(day); break;
-        case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH:
-            text = g_strdup(month); break;
-        case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR:
-            text = g_strdup(year); break;
-        case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
-            text = g_strdup_printf("%s %s %s", day, month, year); break;
-        case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL:
-            text = g_strdup_printf("%s, %s %s %s", weekday, day, month, year); break;
-        default: break;
-        }
-        if (text != NULL && strlen(text) < capacity) {
-            *length = strlen(text);
-            memcpy(buffer, text, *length + 1U);
-            success = true;
-        }
+    // Format the very same fields used for conversion and navigation.
+    InfiltratrTemporalCalendarFields date;
+    if (!buffer || capacity == 0U || part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
+        part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL ||
+        !provider_fields(provider, jdn, &date)) return false;
+    static const char *const months[] = {"Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"};
+    if (date.month < 1 || (size_t)date.month > G_N_ELEMENTS(months)) return false;
+    const int w = (int)((jdn % 7 + 7) % 7);
+    static const char *const days[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    const char *weekday = days[w];
+    const char *month = months[date.month - 1];
+#ifndef _WIN32
+    const char *day_name = nl_langinfo((nl_item)(DAY_1 + ((w + 1) % 7)));
+    if (day_name && *day_name && g_utf8_validate(day_name, -1, NULL)) weekday = day_name;
+#endif
+    const char *language = g_get_language_names()[0];
+    const gboolean local = language && strncmp(language, "fa", 2U) == 0;
+    if (local) {
+        static const char *const translated[] = {"فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"};
+        static const char *const names[] = {"دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه", "یکشنبه"};
+        weekday = names[w];
+        month = translated[date.month - 1];
     }
-    g_free(day); g_free(month); g_free(year); g_free(weekday); g_free(text);
-    return success;
+    char year[96];
+    const char *prefix = "";
+    g_snprintf(year, sizeof year, "%s%s%" G_GINT64_FORMAT, prefix, "", (gint64)date.year);
+    gchar *result = NULL;
+    switch (part) {
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY: result = g_strdup_printf("%d", date.day); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH: result = g_strdup(month); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR: result = g_strdup(year); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL: {
+        const gboolean full = part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL;
+        result = g_strdup_printf("%s%s%d %s %s%s", full ? weekday : "", full ? ", " : "",
+                                 date.day, month, year, "");
+        break;
+    }
+    default: return false;
+    }
+    if (local) {
+        static const char *const digits[] = {"۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"};
+        GString *text = g_string_new(NULL);
+        for (const char *p = result; *p; ++p) {
+            if (*p >= '0' && *p <= '9') g_string_append(text, digits[*p - '0']);
+            else g_string_append_c(text, *p);
+        }
+        g_free(result);
+        result = g_string_free(text, FALSE);
+    }
+    const size_t size = strlen(result);
+    if (size >= capacity) { g_free(result); return false; }
+    memcpy(buffer, result, size + 1U);
+    if (length) *length = size;
+    g_free(result);
+    return true;
 }
 
 static bool
