@@ -1,15 +1,5 @@
-> Historical notes for the previous implementation at `1aa15dd05aa9`. See the [current packaging](../README.md#packaging).
+# Persian Solar Hijri Calendar · packaging
 
-# Persian Solar Hijri Calendar packaging
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-Version: `VERSION`. Package: `infiltrator-calendar-persian`.
-
-`make release` creates exactly two user assets: a generic amd64 `.deb` using `-O2 -march=x86-64 -mtune=generic -flto`, and a lightweight network `.run` installer. The installer retrieves and verifies the exact provider revision and pinned Common submodule before building locally; no source archive or compiled payload is embedded. GitHub supplies automatic source archives separately.
-
-The aggressive installer compiles twice with GCC: instrumentation and actual provider-ABI training, then `-O3`, the compiler's local CPU target, LTO and measured PGO. Missing profile data is a build failure. Copy-regression and model-accuracy checks run during training, on the final build and after stripping. Floating-point semantics are preserved; no fast-math flag is used. Calendar authority comparison remains a separate forensic audit because some published authorities intentionally disagree.
-
-The native package has version `VERSION+native1`; the generic release uses `VERSION`. The package owns exactly two files: its native calendar `.so` and an illustrated `.pdf` under the calendar's `/System/Resources/Documentation/` directory. No source archive, technical documents or training helpers are installed. Debian `X-Infiltrator-*` package control fields record source revision, CPU optimisation, PGO and SHA-256. Runtime dependencies include the actual minimum GLIBC symbol version, GLib where needed, and an ICU 72–81 alternative for ICU-backed formatting.
-
-`Replaces: infiltrator-calendar-resources` permits dpkg to transfer this provider's existing path from the old combined package without deleting the other providers. Removing this package removes its own module; removing a consumer does not. Reinstalling the legacy combined package is not the independent upgrade path; InfiltratorOS now installs the independent providers. Common's source implementation is preserved.
-
-The release workflow installs and tests the exact native `.run` on Ubuntu 24.04, seals the two qualified artifacts, stages a draft release, verifies every remotely uploaded byte, and publishes that draft. Published releases are immutable; product changes require advancing `VERSION`. A rerun for a superseded main commit does not publish.
+The module and its illustrated guide are the package payload. In a clean Git checkout use `make deb` or `make native-deb`. The public interface is included locally. Use `make release` with an empty dist directory to prepare the portable package and pinned installer.

@@ -1,46 +1,7 @@
-# Persian Solar Hijri Calendar — computational and historical model
+# Persian Solar Hijri Calendar · model
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `persian` |
-| Resource kind | `calendar` |
-| Canonical compiled name | `Persian Solar Hijri Calendar.so` |
-| Intended installation | `/System/Resources/Calendars/Persian Solar Hijri Calendar.so` |
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-## Maintained model
+The Solar Hijri era and the Hijri lunar era share a historical reference but number different years. The modern Iranian month structure uses six 31-day months followed by five 30-day months and a variable Esfand. The astronomical decision about Nowruz and a repeating arithmetic approximation must be distinguished.
 
-Modern Solar Hijri arithmetic using the maintained ICU-compatible leap-correction rules.
-
-## Historical scope / fidelity limitation
-
-**Implemented interpretation:** Modern Solar Hijri arithmetic.
-
-**Fidelity boundary:** Iranian civil month lengths differed before 1304 AP (1925 CE); ancient projections are not historic civil records.
-
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
-
-## Observable behaviour
-
-The provider owns fields, localized formatting, period starts and navigation. Field extraction determines the supported date domain; every other operation must reject the same invalid input. Switching calendar presentation cannot rewrite canonical instants or event ordering.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source copy status
-
-The model-specific implementation and required helpers are now copied into this repository. Its behaviour was compared with the original Common 1.19.78 provider; this adds copy-regression evidence, not a new independent historical audit. See [source provenance](../SOURCE.md) and [validation results](../VALIDATION-RESULTS.json). The original Common implementation remains in place.
-
-## Display and dependencies
-
-The module uses its own calculated fields for all five display formats. It uses GLib and the system C library, with no ICU build or runtime requirement. Month and era data are part of the provider. English is the fallback for calendar-specific names without a matching translation.
+For Persian Y compute A(Y)=1948320+365(Y−1)+floor((8Y+21)/33)−I(Y−1), where I is membership in the correction list below. For month M add 30(M−1)+min(M−1,6). Esfand has A(Y+1)−A(Y)−336 days. To decode use the bracketing method. The 33-year block before corrections has 12053 days. Its nominal leap positions are 1, 5, 9, 13, 17, 22, 26 and 30 modulo 33. Each listed year transfers a leap day to its successor.
