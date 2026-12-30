@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `1aa15dd05aa9`. See the [current build and test](../README.md#build-and-test).
+
 # Persian Solar Hijri Calendar — copy validation
 
 ## Completed checks
