@@ -2,11 +2,8 @@
 
 The Solar Hijri era and the Hijri lunar era share a historical reference but number different years. The modern Iranian month structure uses six 31-day months followed by five 30-day months and a variable Esfand. The astronomical decision about Nowruz and a repeating arithmetic approximation must be distinguished.
 
-The InfiltratorOS calendar resource `persian` implements the [Persian Solar Hijri Calendar reference](docs/reference/README.md). The reference covers the selected historical convention, calculations, numerical limits, worked examples, vocabulary, public interface and sources.
+The InfiltratorOS calendar resource `persian` implements the rules in the [Persian Solar Hijri Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
-- [Offline reconstruction and independent testing](docs/reference/REBUILD.md)
-- [Feature and evidence register](docs/reference/COVERAGE.md)
-- [Illustrated reading guide](docs/GUIDE.pdf)
 - [Source history](SOURCE.md)
 
 ## Build and verify

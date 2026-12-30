@@ -66,7 +66,7 @@
   ],
   "example": "1 Farvardin usually corresponds to 20 or 21 March in Gregorian notation; the exact correspondence depends on the year and calendar rule.",
   "history": "Modern civil Solar Hijri month lengths were standardised in the twentieth century. Nowruz has a much longer cultural history. Official conventions have varied across countries and historical periods; the modern month structure cannot be assumed to apply to older Persian dates.",
-  "model": "The provider uses an ICU-compatible arithmetic cycle, not lunar sightings or direct observation of the equinox. The epoch is JDN 1948320. The base leap rule is positive remainder (25*y+11) modulo 33 < 8; the maintained correction table designates exceptions as common years and the following years as leap years. The year-start offset is 365*(y-1)+floor((8*y+21)/33), reduced by one when y>1502 and the previous year is a correction year. Add the epoch, the cumulative month length and d-1 to obtain JDN. The exact exception table is in the referenced implementation.",
+  "model": "For Persian Y compute A(Y)=1948320+365(Y−1)+floor((8Y+21)/33)−I(Y−1), where I is membership in the correction list below. For month M add 30(M−1)+min(M−1,6). Esfand has A(Y+1)−A(Y)−336 days. To decode use the bracketing method. The 33-year block before corrections has 12053 days. Its nominal leap positions are 1, 5, 9, 13, 17, 22, 26 and 30 modulo 33. Each listed year transfers a leap day to its successor.",
   "limits": "The implemented arithmetic is not a reconstruction of historical Iranian month lengths before 1304 AP (1925 CE), nor a blanket guarantee of every equinox-based civil decision.",
   "sources": [
     "https://github.com/Infiltrator-Projects/Calendar-Persian",
