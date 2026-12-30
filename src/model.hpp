@@ -8,9 +8,8 @@ inline constexpr Day low = -97559412, high = 102440587;
 constexpr bool valid(Day j) { return j>=low && j<=high; }
 // A corrected year c shifts Nowruz of c+1 back one day only. These
 // exceptions are the maintained Solar Hijri corrections for this provider.
-constexpr bool corrected(Day y) {
-    constexpr int years[] = {
-        1502, 1601, 1634, 1667, 1700, 1733, 1766, 1799,
+inline constexpr int corrections[] = {
+    1502, 1601, 1634, 1667, 1700, 1733, 1766, 1799,
         1832, 1865, 1898, 1931, 1964, 1997, 2030, 2059,
         2063, 2096, 2129, 2158, 2162, 2191, 2195, 2224,
         2228, 2257, 2261, 2290, 2294, 2323, 2327, 2356,
@@ -20,13 +19,14 @@ constexpr bool corrected(Day y) {
         2752, 2756, 2781, 2785, 2789, 2818, 2822, 2847,
         2851, 2855, 2880, 2884, 2888, 2913, 2917, 2921,
         2946, 2950, 2954, 2979, 2983, 2987
-    };
-    int a=0, b=sizeof years / sizeof *years;
-    if (y<years[0] || y>years[b-1]) return false;
+};
+constexpr bool corrected(Day y) {
+    int a=0, b=sizeof corrections / sizeof *corrections;
+    if (y<corrections[0] || y>corrections[b-1]) return false;
     while (b>a) {
         const int i=(a+b)/2;
-        if (years[i]==y) return true;
-        if (years[i]<y) a=i+1; else b=i;
+        if (corrections[i]==y) return true;
+        if (corrections[i]<y) a=i+1; else b=i;
     }
     return false;
 }
