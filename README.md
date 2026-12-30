@@ -4,6 +4,7 @@ The Solar Hijri era and the Hijri lunar era share a historical reference but num
 
 The InfiltratorOS calendar resource `persian` implements the rules in the [Persian Solar Hijri Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
+- [History, cultural use, regional variants and annotated sources](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=14) from page 14
 - [Source history](SOURCE.md)
 
 ## Build and verify
