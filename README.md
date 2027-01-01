@@ -23,3 +23,7 @@ The portable resource is `build/Persian Solar Hijri Calendar.so`. Use `make deb`
 ## Model boundary
 
 This is a frozen corrected arithmetic projection. It neither observes a future equinox nor implements a 2820-year rule. Retain the exact exception set and record the edition used when an official calendar disagrees.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Calendars/Persian Solar Hijri.so` and `/System/Resources/Manuals/Calendars/Persian Solar Hijri.pdf`. The package identifier remains `calendar-persian`.
